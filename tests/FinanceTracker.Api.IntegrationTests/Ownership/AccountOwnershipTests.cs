@@ -72,6 +72,18 @@ namespace FinanceTracker.Api.IntegrationTests.Ownership
         }
 
         [Fact]
+        public async Task AnotherUsersAccounts_AreNotListed()
+        {
+            var accountId = await CreateAccountAsOwnerAsync();
+
+            var asStranger = await _stranger.GetFromJsonAsync<List<AccountResponse>>("/api/accounts", JsonOptions);
+            var asOwner = await _owner.GetFromJsonAsync<List<AccountResponse>>("/api/accounts", JsonOptions);
+
+            asStranger.Should().NotContain(a => a.Id == accountId);
+            asOwner.Should().Contain(a => a.Id == accountId);
+        }
+
+        [Fact]
         public async Task AnotherUsersTransactions_CannotBeListed()
         {
             var accountId = await CreateAccountAsOwnerAsync();

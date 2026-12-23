@@ -11,6 +11,9 @@ namespace FinanceTracker.Application.Accounts
     {
         Task<Account?> GetByIdAsync(UserId ownerId, AccountId id, CancellationToken cancellationToken = default);
 
+        /// <summary>Every Account of one owner, closed ones included, ordered by name.</summary>
+        Task<IReadOnlyList<Account>> GetAllAsync(UserId ownerId, CancellationToken cancellationToken = default);
+
         Task AddAsync(Account account, CancellationToken cancellationToken = default);
     }
 }

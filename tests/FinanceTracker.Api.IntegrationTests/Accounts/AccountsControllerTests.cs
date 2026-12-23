@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using FinanceTracker.Api.Accounts;
 using FinanceTracker.Domain.Accounts;
 using FluentAssertions;
@@ -9,6 +11,13 @@ namespace FinanceTracker.Api.IntegrationTests.Accounts
 {
     public sealed class AccountsControllerTests : IClassFixture<CustomWebApplicationFactory>
     {
+        // The server sends enums as strings, which ReadFromJsonAsync's
+        // default options can't read.
+        private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+        {
+            Converters = { new JsonStringEnumConverter() },
+        };
+
         private readonly HttpClient _client;
 
         public AccountsControllerTests(CustomWebApplicationFactory factory)
@@ -41,6 +50,23 @@ namespace FinanceTracker.Api.IntegrationTests.Accounts
 
             var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
             problem!.Status.Should().Be((int)HttpStatusCode.BadRequest);
+        }
+
+        [Fact]
+        public async Task List_IncludesACreatedAccountWithItsDetails()
+        {
+            var name = $"Savings-{Guid.NewGuid()}";
+            var createResponse = await _client.PostAsJsonAsync(
+                "/api/accounts", new CreateAccountRequest(name, AccountType.Savings, "EUR"));
+            var created = await createResponse.Content.ReadFromJsonAsync<CreateAccountResponse>();
+
+            var response = await _client.GetAsync("/api/accounts");
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var accounts = await response.Content.ReadFromJsonAsync<List<AccountResponse>>(JsonOptions);
+            accounts.Should().ContainSingle(a => a.Id == created!.Id)
+                .Which.Should().Be(new AccountResponse(created!.Id, name, AccountType.Savings, "EUR", false));
         }
 
         [Fact]

@@ -87,5 +87,33 @@ namespace FinanceTracker.Infrastructure.IntegrationTests.Persistence.Repositorie
 
             loaded.Should().BeNull();
         }
+
+        [Fact]
+        public async Task GetAllAsync_ReturnsEveryAccountOrderedByNameIncludingClosedOnes()
+        {
+            await _repository.AddAsync(Account.Create(Owner, "Savings", AccountType.Savings, "USD"), CancellationToken.None);
+            await _repository.AddAsync(Account.Create(Owner, "Cash", AccountType.Cash, "USD"), CancellationToken.None);
+
+            var closed = Account.Create(Owner, "Old card", AccountType.Credit, "USD");
+            closed.Close();
+            await _repository.AddAsync(closed, CancellationToken.None);
+
+            var all = await _repository.GetAllAsync(Owner, CancellationToken.None);
+
+            all.Select(a => a.Name).Should().Equal("Cash", "Old card", "Savings");
+            all.Single(a => a.Id == closed.Id).IsClosed.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task GetAllAsync_ReturnsOnlyTheOwnersAccounts()
+        {
+            await _repository.AddAsync(Account.Create(Owner, "Checking", AccountType.Checking, "USD"), CancellationToken.None);
+            await _repository.AddAsync(
+                Account.Create(new UserId(Guid.NewGuid()), "Someone else's", AccountType.Checking, "USD"), CancellationToken.None);
+
+            var all = await _repository.GetAllAsync(Owner, CancellationToken.None);
+
+            all.Select(a => a.Name).Should().Equal("Checking");
+        }
     }
 }

@@ -1,5 +1,6 @@
 using FinanceTracker.Api.Common;
 using FinanceTracker.Application.Categories.CreateCategory;
+using FinanceTracker.Application.Categories.ListCategories;
 using FinanceTracker.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -15,6 +16,22 @@ namespace FinanceTracker.Api.Categories
         public CategoriesController(ISender sender)
         {
             _sender = sender;
+        }
+
+        // Flat, ordered by name; ParentCategoryId lets a client build the tree.
+        [HttpGet]
+        public async Task<IActionResult> List(CancellationToken cancellationToken)
+        {
+            var result = await _sender.Send(new ListCategoriesQuery(User.GetUserId()), cancellationToken);
+
+            if (result.IsFailure)
+                return result.ToActionResult();
+
+            var response = result.Value
+                .Select(c => new CategoryResponse(c.Id.Value, c.Name, c.ParentCategoryId?.Value))
+                .ToList();
+
+            return Ok(response);
         }
 
         [HttpPost]
