@@ -23,7 +23,8 @@ categorization, Phase 5)
 
 **Queries:** GetTransactions (filtered/paged), GetSpendingSummary,
 GetBudgetStatus, GetAccountBalance, GetSpendingInsights (Phase 4),
-GetImportJob (Phase 5)
+GetImportJob (Phase 5), ListAccounts and ListCategories (Phase 9, for the
+frontend)
 
 ## Tech Stack
 

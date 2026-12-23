@@ -17,6 +17,12 @@ namespace FinanceTracker.Infrastructure.Persistence.Repositories
         public Task<Account?> GetByIdAsync(UserId ownerId, AccountId id, CancellationToken cancellationToken = default) =>
             _context.Accounts.SingleOrDefaultAsync(a => a.Id == id && a.OwnerId == ownerId, cancellationToken);
 
+        public async Task<IReadOnlyList<Account>> GetAllAsync(UserId ownerId, CancellationToken cancellationToken = default) =>
+            await _context.Accounts
+                .Where(a => a.OwnerId == ownerId)
+                .OrderBy(a => a.Name)
+                .ToListAsync(cancellationToken);
+
         public async Task AddAsync(Account account, CancellationToken cancellationToken = default)
         {
             await _context.Accounts.AddAsync(account, cancellationToken);

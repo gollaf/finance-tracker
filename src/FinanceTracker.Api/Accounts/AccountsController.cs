@@ -1,6 +1,7 @@
 using FinanceTracker.Api.Common;
 using FinanceTracker.Application.Accounts.CreateAccount;
 using FinanceTracker.Application.Accounts.GetAccountBalance;
+using FinanceTracker.Application.Accounts.ListAccounts;
 using FinanceTracker.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +17,21 @@ namespace FinanceTracker.Api.Accounts
         public AccountsController(ISender sender)
         {
             _sender = sender;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> List(CancellationToken cancellationToken)
+        {
+            var result = await _sender.Send(new ListAccountsQuery(User.GetUserId()), cancellationToken);
+
+            if (result.IsFailure)
+                return result.ToActionResult();
+
+            var response = result.Value
+                .Select(a => new AccountResponse(a.Id.Value, a.Name, a.Type, a.Currency, a.IsClosed))
+                .ToList();
+
+            return Ok(response);
         }
 
         [HttpPost]

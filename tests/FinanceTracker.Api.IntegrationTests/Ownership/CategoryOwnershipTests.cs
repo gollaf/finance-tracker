@@ -68,6 +68,18 @@ namespace FinanceTracker.Api.IntegrationTests.Ownership
         }
 
         [Fact]
+        public async Task AnotherUsersCategories_AreNotListed()
+        {
+            var categoryId = await CreateCategoryAsync(_owner, $"Hobbies-{Guid.NewGuid()}");
+
+            var asStranger = await _stranger.GetFromJsonAsync<List<CategoryResponse>>("/api/categories");
+            var asOwner = await _owner.GetFromJsonAsync<List<CategoryResponse>>("/api/categories");
+
+            asStranger.Should().NotContain(c => c.Id == categoryId);
+            asOwner.Should().Contain(c => c.Id == categoryId);
+        }
+
+        [Fact]
         public async Task ASubcategoryOfAnotherUsersCategory_Returns404()
         {
             var parentId = await CreateCategoryAsync(_owner, $"Food-{Guid.NewGuid()}");

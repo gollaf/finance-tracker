@@ -46,6 +46,25 @@ namespace FinanceTracker.Api.IntegrationTests.Categories
         }
 
         [Fact]
+        public async Task List_IncludesCreatedCategoriesWithTheirParent()
+        {
+            var parentName = $"Food-{Guid.NewGuid()}";
+            var childName = $"Dining Out-{Guid.NewGuid()}";
+            var parentResponse = await _client.PostAsJsonAsync("/api/categories", new CreateCategoryRequest(parentName, null));
+            var parent = await parentResponse.Content.ReadFromJsonAsync<CreateCategoryResponse>();
+            var childResponse = await _client.PostAsJsonAsync("/api/categories", new CreateCategoryRequest(childName, parent!.Id));
+            var child = await childResponse.Content.ReadFromJsonAsync<CreateCategoryResponse>();
+
+            var response = await _client.GetAsync("/api/categories");
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var categories = await response.Content.ReadFromJsonAsync<List<CategoryResponse>>();
+            categories.Should().Contain(new CategoryResponse(parent.Id, parentName, null));
+            categories.Should().Contain(new CategoryResponse(child!.Id, childName, parent.Id));
+        }
+
+        [Fact]
         public async Task Create_WithEmptyName_Returns400ProblemDetails()
         {
             var response = await _client.PostAsJsonAsync("/api/categories", new CreateCategoryRequest("", null));

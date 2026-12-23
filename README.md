@@ -142,8 +142,10 @@ For `dotnet run` outside Docker, use User Secrets instead:
 | POST | `/api/auth/register` | Create a user (e-mail and password) |
 | POST | `/api/auth/login` | Sign in; returns an access token and a refresh token |
 | POST | `/api/auth/refresh` | Exchange a refresh token for a new access token |
+| GET | `/api/accounts` | List your accounts, closed ones included |
 | POST | `/api/accounts` | Create an account |
 | GET | `/api/accounts/{id}/balance` | Balance, computed from its transactions |
+| GET | `/api/categories` | List your categories (flat, each with its parent) |
 | POST | `/api/categories` | Create a category |
 | POST | `/api/categorization-rules` | Create a rule that categorizes by description |
 | POST | `/api/transactions` | Add a transaction |
